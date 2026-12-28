@@ -47,9 +47,13 @@ func OpenStore(path string) (*Store, error) {
 		// An empty file is a cut-off one, not a new claim file. Opening it as new would hide the loss.
 		return nil, fmt.Errorf("the data file %s is empty: put your backup copy in its place, or delete the file to start a new claim file", absolute)
 	}
-	loaded := zerorate.New()
+	loaded := &zerorate.Register{}
 	if err := json.Unmarshal(raw, loaded); err != nil {
 		return nil, fmt.Errorf("the data file %s is not valid JSON: %w", absolute, err)
+	}
+	if loaded.Sales == nil {
+		// This tool always writes a sales list, even an empty one. "null", "{}" or another program's file has none.
+		return nil, fmt.Errorf("the data file %s holds no claim file (no list of export sales): it is damaged or belongs to another program. Put your backup copy in its place, or point -data at a new file", absolute)
 	}
 	loaded.Normalise()
 	s.register = loaded

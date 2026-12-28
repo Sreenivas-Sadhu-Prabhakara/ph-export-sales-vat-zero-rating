@@ -202,7 +202,7 @@ func computation(c Claim) Section {
 		Columns: []string{"Line", "PHP", "How"},
 	}
 	s.Rows = [][]string{
-		row("A. Zero-rated sales, all invoiced in the quarter", c.DeclaredZR, fmt.Sprintf("%d export sale(s)", len(c.Sales))),
+		row("A. Zero-rated sales of the quarter", c.ReturnZR, fmt.Sprintf("typed from the quarterly VAT return; %d export sale(s) entered here, PHP %s", len(c.Sales), c.DeclaredZR)),
 		row("B. Zero-rated sales, substantiated", c.SubstantiatedZR, fmt.Sprintf("%d complete bundle(s)", c.CountComplete)),
 		row("C. 12% sales", c.TaxableSales, "typed from the quarterly VAT return"),
 		row("D. VAT-exempt sales", c.ExemptSales, "typed from the quarterly VAT return"),

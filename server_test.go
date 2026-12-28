@@ -57,7 +57,7 @@ func TestSaveSaleAndWorkOutTheClaim(t *testing.T) {
 	if rec := do(t, srv, "PUT", "/api/purchase", map[string]string{"supplier": "S", "invoice": "P-1", "date": "2025-05-01", "netPHP": "100,000.00", "vatPHP": "12,000.00", "attribution": "common"}); rec.Code != 200 {
 		t.Fatalf("PUT purchase %d %s", rec.Code, rec.Body)
 	}
-	if rec := do(t, srv, "PUT", "/api/quarter", map[string]string{"end": "2025-06-30", "taxableSales": "0", "exemptSales": "0", "outputVAT": "0", "embCert": "", "notes": ""}); rec.Code != 200 {
+	if rec := do(t, srv, "PUT", "/api/quarter", map[string]string{"end": "2025-06-30", "zeroRatedSales": "565,000.00", "taxableSales": "0", "exemptSales": "0", "outputVAT": "0", "embCert": "", "notes": ""}); rec.Code != 200 {
 		t.Fatalf("PUT quarter %d %s", rec.Code, rec.Body)
 	}
 	rec := do(t, srv, "GET", "/api/claim?end=2025-06-30", nil)

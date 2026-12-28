@@ -76,3 +76,17 @@ func TestCutOffFileIsRefusedAndSavedFileReopens(t *testing.T) {
 		}
 	})
 }
+
+// Review: "null", "{}" or another program's file opened as an empty claim file,
+// and the next save would have overwritten it.
+func TestFileWithNoClaimIsRefused(t *testing.T) {
+	for _, body := range []string{"null", "{}", `{"entries":[]}`} {
+		path := filepath.Join(t.TempDir(), "claim.json")
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := OpenStore(path); err == nil {
+			t.Errorf("%s opened as a claim file", body)
+		}
+	}
+}

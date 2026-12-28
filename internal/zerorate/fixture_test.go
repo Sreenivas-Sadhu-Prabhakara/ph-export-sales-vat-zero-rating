@@ -69,7 +69,7 @@ func example(t *testing.T) *Register {
 	mustPurchase(t, r, PurchaseInput{Supplier: "Local packaging", Invoice: "L-3", Date: "2025-06-02", NetPHP: "50,000.00", VATPHP: "6,000.00", Attribution: AttrTaxable})
 	mustPurchase(t, r, PurchaseInput{Supplier: "Feed supplier", Invoice: "F-2", Date: "2025-06-20", NetPHP: "10,000.00", VATPHP: "1,200.00", Attribution: AttrExempt})
 	mustPurchase(t, r, PurchaseInput{Supplier: "Out of quarter", Invoice: "X-1", Date: "2025-07-01", NetPHP: "100.00", VATPHP: "12.00", Attribution: AttrZeroRated})
-	q, err := BuildQuarter(QuarterInput{End: "2025-06-30", TaxableSales: "200,000.00", ExemptSales: "93,000.00", OutputVAT: "24,000.00", EMBCert: "EMB-CERT-1"})
+	q, err := BuildQuarter(QuarterInput{End: "2025-06-30", ZeroRatedSales: "907,000.00", TaxableSales: "200,000.00", ExemptSales: "93,000.00", OutputVAT: "24,000.00", EMBCert: "EMB-CERT-1"})
 	if err != nil {
 		t.Fatal(err)
 	}

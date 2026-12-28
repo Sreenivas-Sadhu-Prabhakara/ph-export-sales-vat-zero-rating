@@ -350,6 +350,7 @@
     var end = quarterEnd(), q = null;
     state.quarters.forEach(function (x) { if (x.end === end) q = x; });
     q = q || {};
+    set("q-zr", q.zeroRatedSalesCentavos !== undefined ? money(q.zeroRatedSalesCentavos) : "");
     set("q-taxable", q.taxableSalesCentavos !== undefined ? money(q.taxableSalesCentavos) : "");
     set("q-exempt", q.exemptSalesCentavos !== undefined ? money(q.exemptSalesCentavos) : "");
     set("q-output", q.outputVatCentavos !== undefined ? money(q.outputVatCentavos) : "");
@@ -358,7 +359,7 @@
 
   byId("quarter-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var body = { end: quarterEnd(), taxableSales: val("q-taxable"), exemptSales: val("q-exempt"), outputVAT: val("q-output"), embCert: val("q-emb"), notes: "" };
+    var body = { end: quarterEnd(), zeroRatedSales: val("q-zr"), taxableSales: val("q-taxable"), exemptSales: val("q-exempt"), outputVAT: val("q-output"), embCert: val("q-emb"), notes: "" };
     api("PUT", "/api/quarter", body).then(load).then(function () { runClaim(); flash("Saved the figures for the quarter ending " + body.end + ".", "ok"); }).catch(fail);
   });
 

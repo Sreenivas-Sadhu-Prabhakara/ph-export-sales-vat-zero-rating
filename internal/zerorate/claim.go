@@ -39,7 +39,8 @@ type Claim struct {
 	UnplacedSales  []string    `json:"unplacedSales"`
 	OtherQuarterIn []string    `json:"otherQuarterIn"`
 
-	DeclaredZR      Minor `json:"declaredZeroRatedCentavos"`
+	DeclaredZR      Minor `json:"declaredZeroRatedCentavos"` // the export sales entered for the quarter
+	ReturnZR        Minor `json:"returnZeroRatedCentavos"`   // zero-rated sales on the VAT return: A in the computation
 	SubstantiatedZR Minor `json:"substantiatedZeroRatedCentavos"`
 	TaxableSales    Minor `json:"taxableSalesCentavos"`
 	ExemptSales     Minor `json:"exemptSalesCentavos"`
@@ -120,6 +121,10 @@ func ComputeClaim(r *Register, end string, today time.Time) (Claim, error) {
 	// ---- deadline and checklist, which need nothing typed ----
 	years := s.intValue(ParamClaimYears)
 	deadline := last.AddDate(years, 0, 0)
+	if deadline.Day() != last.Day() {
+		// A quarter closing on 29 February has no twin date: take the last day of February, not 1 March.
+		deadline = deadline.AddDate(0, 0, -deadline.Day())
+	}
 	c.Deadline = deadline.Format(ISO)
 	c.DaysLeft = int(deadline.Sub(today).Hours() / 24)
 	c.Expired = today.After(deadline)
@@ -223,10 +228,18 @@ func ComputeClaim(r *Register, end string, today time.Time) (Claim, error) {
 		}
 	}
 	sort.Slice(c.Purchases, func(i, j int) bool { return c.Purchases[i].Date < c.Purchases[j].Date })
+	c.Blocked = append(c.Blocked, duplicatePurchases(r.Purchases, start, last)...)
 
 	// ---- what must be typed before anything is worked out ----
 	if len(c.Sales) == 0 {
 		c.Blocked = append(c.Blocked, "No export sale is invoiced in this quarter. There is nothing to attribute input VAT to — that is not the same as a claim of zero.")
+	}
+	if q.ZeroRatedSales == nil {
+		c.Blocked = append(c.Blocked, "Type the quarter's zero-rated sales from the quarterly VAT return. The export sales entered here are checked against it, and it is what splits the common input VAT.")
+	} else if c.DeclaredZR > *q.ZeroRatedSales {
+		c.Blocked = append(c.Blocked, fmt.Sprintf("The export sales entered for this quarter total PHP %s, more than the PHP %s of zero-rated sales on the VAT return. A sale may be in the wrong quarter or entered twice, or the return figure is mistyped.", c.DeclaredZR, *q.ZeroRatedSales))
+	} else if gap := *q.ZeroRatedSales - c.DeclaredZR; gap > 0 {
+		c.Warnings = append(c.Warnings, fmt.Sprintf("PHP %s of the zero-rated sales on the VAT return has no export sale entered here. It still counts in total sales and as not substantiated. Enter every export sale of the quarter, even one whose papers are missing.", gap))
 	}
 	if q.TaxableSales == nil {
 		c.Blocked = append(c.Blocked, "Type the quarter's 12% (taxable) sales from the quarterly VAT return — 0 if there were none.")
@@ -244,15 +257,16 @@ func ComputeClaim(r *Register, end string, today time.Time) (Claim, error) {
 		return c, nil
 	}
 
+	c.ReturnZR = *q.ZeroRatedSales
 	c.TaxableSales = *q.TaxableSales
 	c.ExemptSales = *q.ExemptSales
 	c.OutputVAT = *q.OutputVAT
-	c.TotalSales = c.DeclaredZR + c.TaxableSales + c.ExemptSales
+	c.TotalSales = c.ReturnZR + c.TaxableSales + c.ExemptSales
 
-	c.CommonToZR = Share(c.InputCommon, c.DeclaredZR, c.TotalSales)
+	c.CommonToZR = Share(c.InputCommon, c.ReturnZR, c.TotalSales)
 	c.CommonToExempt = Share(c.InputCommon, c.ExemptSales, c.TotalSales)
 	c.AttributableDeclared = c.InputDirectZR + c.CommonToZR
-	c.DirectSubstantiated = Share(c.InputDirectZR, c.SubstantiatedZR, c.DeclaredZR)
+	c.DirectSubstantiated = Share(c.InputDirectZR, c.SubstantiatedZR, c.ReturnZR)
 	c.CommonSubstantiated = Share(c.InputCommon, c.SubstantiatedZR, c.TotalSales)
 	c.AttributableProved = c.DirectSubstantiated + c.CommonSubstantiated
 	c.AtRisk = c.AttributableDeclared - c.AttributableProved
@@ -282,4 +296,45 @@ func ComputeClaim(r *Register, end string, today time.Time) (Claim, error) {
 		c.Warnings = append(c.Warnings, fmt.Sprintf("PHP %s of input VAT is attributable to export sales that are not yet substantiated. Completing those bundles would bring it into the claim.", c.AtRisk))
 	}
 	return c, nil
+}
+
+// duplicatePurchases names a purchase invoice entered more than once, matched
+// on the invoice number and the supplier (its TIN, or its name), with case,
+// spaces and punctuation ignored. Counting one invoice twice doubles its input
+// VAT, so the claim is blocked until the extra entry is deleted.
+func duplicatePurchases(ps []Purchase, start, end time.Time) []string {
+	groups := map[string][]Purchase{}
+	var order []string
+	add := func(k string, p Purchase) {
+		if _, seen := groups[k]; !seen {
+			order = append(order, k)
+		}
+		groups[k] = append(groups[k], p)
+	}
+	for _, p := range ps {
+		add("name|"+Key(p.Invoice)+"|"+Key(p.Supplier), p)
+		if Key(p.SupplierTIN) != "" {
+			add("tin|"+Key(p.Invoice)+"|"+Key(p.SupplierTIN), p)
+		}
+	}
+	var out []string
+	named := map[string]bool{}
+	for _, k := range order {
+		g := groups[k]
+		if len(g) < 2 {
+			continue
+		}
+		var ids []string
+		here := false
+		for _, p := range g {
+			ids = append(ids, p.ID)
+			here = here || inRange(p.Date, start, end)
+		}
+		if !here || named[fmt.Sprint(ids)] {
+			continue
+		}
+		named[fmt.Sprint(ids)] = true
+		out = append(out, fmt.Sprintf("Purchase invoice %q from %s is entered more than once (purchases %v): its input VAT would be counted twice. Delete the extra entry.", g[0].Invoice, g[0].Supplier, ids))
+	}
+	return out
 }

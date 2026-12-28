@@ -144,12 +144,16 @@ type Purchase struct {
 // quarterly VAT return. A nil figure has not been typed, which is different
 // from zero, and the claim will not be worked out until it is.
 type Quarter struct {
-	End          string `json:"end"`
-	TaxableSales *Minor `json:"taxableSalesCentavos,omitempty"`
-	ExemptSales  *Minor `json:"exemptSalesCentavos,omitempty"`
-	OutputVAT    *Minor `json:"outputVatCentavos,omitempty"`
-	EMBCert      string `json:"embCertification"`
-	Notes        string `json:"notes"`
+	End string `json:"end"`
+	// ZeroRatedSales is the return's figure. The export sales entered here
+	// are checked against it, and it is what splits the common input VAT, so
+	// a sale left out of the bundles cannot shrink total sales.
+	ZeroRatedSales *Minor `json:"zeroRatedSalesCentavos,omitempty"`
+	TaxableSales   *Minor `json:"taxableSalesCentavos,omitempty"`
+	ExemptSales    *Minor `json:"exemptSalesCentavos,omitempty"`
+	OutputVAT      *Minor `json:"outputVatCentavos,omitempty"`
+	EMBCert        string `json:"embCertification"`
+	Notes          string `json:"notes"`
 }
 
 // New returns an empty register.
@@ -426,7 +430,7 @@ func BuildPurchase(in PurchaseInput, today time.Time) (Purchase, error) {
 
 // QuarterInput is the quarter form.
 type QuarterInput struct {
-	End, TaxableSales, ExemptSales, OutputVAT, EMBCert, Notes string
+	End, ZeroRatedSales, TaxableSales, ExemptSales, OutputVAT, EMBCert, Notes string
 }
 
 // QuarterBounds returns the first and last day of the taxable quarter that
@@ -464,6 +468,9 @@ func BuildQuarter(in QuarterInput) (Quarter, error) {
 		return &v, nil
 	}
 	var err error
+	if q.ZeroRatedSales, err = opt("zero-rated sales", in.ZeroRatedSales); err != nil {
+		return q, err
+	}
 	if q.TaxableSales, err = opt("12% sales", in.TaxableSales); err != nil {
 		return q, err
 	}
