@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PH Export-Sales VAT Zero-Rating Substantiation &amp; Refund Pack · Open MSME</title>
+<meta name="description" content="A free, offline tool for Philippine exporters: one evidence bundle per export sale (invoice, export declaration, bill of lading, inward remittance), reconciled, and the input VAT attributable to proved zero-rated sales worked out for a Sec. 112(A) refund packet.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Zero-Rating &amp; Refund Pack <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exporters · Philippines</p>
+    <h1>Prove each export sale, then claim back the input VAT</h1>
+    <p class="lede">Export sales are taxed at 0% VAT, and the input VAT paid on what went into them can be refunded under Sec. 112(A) of the Tax Code — but only for the sales the exporter can prove. Refunds are lost on the evidence, one missing bank credit at a time. This tool keeps the evidence for each sale together, checks it ties, and works out what is claimable from the sales that are proved.</p>
+    <div class="who">
+      <span class="pill">VAT-registered exporters of goods</span>
+      <span class="pill reg">NIRC Sec. 106(A)(2)(a) · Sec. 112(A) · RMC 37-2025</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>One bundle per export sale</h3><p>The sales invoice, the Bureau of Customs export declaration, the bill of lading or air waybill, and each bank credit of the foreign-currency proceeds.</p></div>
+      <div class="feat"><h3>Reconciles the amounts</h3><p>Invoice against declaration (with a stated reason for any CIF/FOB gap), invoice against what the bank says arrived, and the peso amount against the rate. One bank credit spread over several invoices cannot be counted for more than it brought in.</p></div>
+      <div class="feat"><h3>Input VAT attributable</h3><p>Direct input VAT, plus common input VAT allocated by volume of sales, then scaled to the sales that are actually proved, and capped by what output VAT has not used up.</p></div>
+      <div class="feat"><h3>The refund packet</h3><p>Schedule of zero-rated sales and their evidence, schedule of purchases, the computation line by line, and what goes to the DTI Export Marketing Bureau and what to the BIR, by the checklist for the period.</p></div>
+    </div>
+
+    <p>A sale is <strong>substantiated</strong> only when every document is entered and every amount ties. Everything else is shown with what is missing or what disagrees, and is left out of the proved figure. The tool also shows the input VAT that those sales would bring in once their evidence is complete, so the cost of each gap is visible.</p>
+
+    <h2>Who it's for</h2>
+    <p>Philippine VAT-registered exporters of goods — and the bookkeepers who prepare their quarterly claims — whose sales are mostly zero-rated, who therefore pay more input VAT than they collect output VAT, and who need that input VAT back.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and number here is invented to show the arithmetic. The tool starts empty; type your own documents.</p>
+    <p>Taxable quarter 1 April to 30 June 2025. Two export sales:</p>
+    <ul>
+      <li><strong>Sale 1</strong> — invoice for USD 10,000.00 at 56.50 = PHP 565,000.00. FOB declaration USD 9,500.00; the USD 500.00 gap explained as freight and insurance on a CIF invoice. Bill of lading. Bank credit USD 9,980.00 after USD 20.00 charges: USD 10,000.00 accounted for. <em>Substantiated.</em></li>
+      <li><strong>Sale 2</strong> — invoice for USD 6,000.00 at 57.00 = PHP 342,000.00, declared and shipped by air, but no bank credit yet. <em>Incomplete — not counted.</em></li>
+    </ul>
+    <p>From the quarterly VAT return: 12% sales PHP 200,000.00, exempt sales PHP 93,000.00, output VAT PHP 24,000.00. Purchases: input VAT PHP 60,000.00 directly for exports, PHP 24,000.00 common, PHP 6,000.00 for 12% sales, PHP 1,200.00 for exempt sales.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Worked example computation">
+    <table class="breakdown">
+      <thead><tr><th>Line</th><th class="num">PHP</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td>A. Zero-rated sales, all</td><td class="num">907,000.00</td><td>565,000 + 342,000</td></tr>
+        <tr><td>B. Zero-rated sales, substantiated</td><td class="num">565,000.00</td><td>sale 1 only</td></tr>
+        <tr><td>E. Total sales</td><td class="num">1,200,000.00</td><td>907,000 + 200,000 + 93,000</td></tr>
+        <tr><td>J. Common input VAT to zero-rated sales</td><td class="num">18,140.00</td><td>24,000 × 907,000 ÷ 1,200,000</td></tr>
+        <tr><td>K. Attributable to all zero-rated sales</td><td class="num">78,140.00</td><td>60,000 + 18,140</td></tr>
+        <tr><td>L. Direct, for substantiated sales</td><td class="num">37,375.96</td><td>60,000 × 565,000 ÷ 907,000 = 37,375.9647…, half up</td></tr>
+        <tr><td>M. Common, for substantiated sales</td><td class="num">11,300.00</td><td>24,000 × 565,000 ÷ 1,200,000</td></tr>
+        <tr><td>N. Attributable to substantiated sales</td><td class="num">48,675.96</td><td>L + M</td></tr>
+        <tr><td>O. Waiting on sale 2's evidence</td><td class="num">29,464.04</td><td>K − N</td></tr>
+        <tr><td>Q. Creditable input VAT</td><td class="num">88,140.00</td><td>91,200 − 1,200 exempt − 1,860 common share of exempt</td></tr>
+        <tr><td>S. Not applied against output VAT</td><td class="num">64,140.00</td><td>88,140 − 24,000</td></tr>
+        <tr class="total"><td>T. Refund claim</td><td class="num">48,675.96</td><td>lesser of N and S</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Had output VAT been PHP 50,000.00, S would be PHP 38,140.00 and the claim would be limited to that. The deadline for this quarter is 30 June 2027, and because the period starts on or after 1 April 2025 the packet uses checklist A.1.2: the export documents go to the DTI Export Marketing Bureau, and its certification to the BIR.</p>
+
+    <h2>The rules it implements</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Rules">
+    <table class="breakdown">
+      <thead><tr><th>Rule</th><th>What the tool does with it</th></tr></thead>
+      <tbody>
+        <tr><td>NIRC Sec. 106(A)(2)(a) — export sales at 0%, paid in acceptable foreign currency accounted for under BSP rules</td><td>One bundle per sale; a sale or a remittance in pesos is flagged.</td></tr>
+        <tr><td>NIRC Sec. 112(A) — claim within 2 years after the close of the quarter; input VAT not applied against output VAT; common input VAT allocated by volume of sales</td><td>Deadline; output-VAT cap; allocation by sales volume.</td></tr>
+        <tr><td>NIRC Sec. 112(C) as amended by RA 12066 (CREATE MORE) — 90 days to decide; 15 days to ask for reconsideration; 30 days to appeal to the CTA</td><td>Shown with the claim; editable.</td></tr>
+        <tr><td>RMC No. 37-2025 — BIR Form No. 1914; checklist A.1.1 for periods before 1 April 2025, A.1.2 from then; DTI-EMB certification in place of BLs and remittance proofs</td><td>Chooses the checklist by period, flags a quarter that straddles the change, builds the bundles.</td></tr>
+        <tr><td>RA 11976 (Ease of Paying Taxes) — the invoice, not an official receipt, supports a sale</td><td>A sale whose document is titled Official Receipt does not reconcile.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Every figure is user-editable and the packet is stamped DRAFT until each is confirmed against the current rule. Sources and dates are in the README.</p>
+
+    <h2>Install and run</h2>
+    <pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/ph-export-sales-vat-zero-rating
+cd ph-export-sales-vat-zero-rating
+go build
+./ph-export-sales-vat-zero-rating -addr 127.0.0.1:8080 -data ./claim-data.json</code></pre>
+    <p>Open <code>http://127.0.0.1:8080</code>. Go 1.25 or later, standard library only. The data file is created on the first save, readable only by your user account.</p>
+
+    <h2>Scope and accuracy</h2>
+    <ul>
+      <li>It is a working paper, not a filing. The packet's layout is the tool's own, not BIR Form No. 1914 or any prescribed schedule, and nothing it prints is a BIR invoice or e-invoice.</li>
+      <li>Counting only substantiated sales, and setting output VAT against this quarter's input VAT first, are this tool's working methods. Input VAT carried over from earlier quarters is not counted. Check both against current rules and rulings.</li>
+      <li>Goods only. Zero-rated services (Sec. 108(B)), effectively zero-rated sales, importations (which need the BOC-RAD certification), capital-goods amortisation and Sec. 112(B) claims on cessation are not handled.</li>
+      <li>It does not check that any document is genuine, or that the buyer or bank exists. It judges only what you type.</li>
+      <li>One file on one machine. There is no sync between devices.</li>
+    </ul>
+    <p>Part of <strong>Open MSME</strong>, free and open-source software for micro and small businesses. MIT licence.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. Not tax advice.</span>
+    <span>MIT licence</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

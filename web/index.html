@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Export-Sales VAT Zero-Rating &amp; Refund Pack · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Zero-Rating &amp; Refund Pack <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your claim file is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exporters · Philippines</p>
+    <h1>Prove each export sale, then claim back the input VAT</h1>
+    <p class="lede">One evidence bundle per export sale — invoice, export declaration, bill of lading or air waybill, and the bank credit of the foreign-currency proceeds — checked against each other. The tool then works out the input VAT attributable to the zero-rated sales you can prove, and lays out the refund packet for the quarter.</p>
+    <div class="who">
+      <span class="pill">VAT-registered exporters of goods</span>
+      <span class="pill reg">NIRC Sec. 106(A)(2)(a) · Sec. 112(A) · RMC 37-2025</span>
+      <span class="pill">Runs on your machine, sends nothing</span>
+    </div>
+  </section>
+
+  <div class="quarterline">
+    <div class="field">
+      <label for="q-year">Taxable quarter ending in</label>
+      <div class="pair">
+        <select id="q-month" aria-label="Month the quarter ends">
+          <option value="3">March</option><option value="6">June</option><option value="9">September</option><option value="12">December</option>
+          <option value="1">January</option><option value="2">February</option><option value="4">April</option><option value="5">May</option>
+          <option value="7">July</option><option value="8">August</option><option value="10">October</option><option value="11">November</option>
+        </select>
+        <select id="q-year"></select>
+      </div>
+    </div>
+    <p class="hint" id="q-span"></p>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="sales" aria-pressed="true">Export sales</button>
+    <button type="button" data-tab="sale" aria-pressed="false">Add or edit a sale</button>
+    <button type="button" data-tab="purchases" aria-pressed="false">Purchases &amp; input VAT</button>
+    <button type="button" data-tab="claim" aria-pressed="false">Quarter &amp; claim</button>
+    <button type="button" data-tab="packet" aria-pressed="false">Refund packet</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Rules &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── export sales ───────── -->
+  <section class="card panel" id="panel-sales">
+    <h2>Evidence bundles, one per export sale</h2>
+    <div class="counts" id="sale-counts"></div>
+    <div id="sale-list"></div>
+    <p class="empty" id="sale-empty" hidden>No export sale yet. Use “Add or edit a sale” to enter the first one from your own documents.</p>
+    <p class="note">A sale counts as <strong>substantiated</strong> only when every document is in and every amount ties: invoice to export declaration, invoice to the remittances received, and invoice peso amount to its rate. An incomplete bundle is never counted, even if the documents exist somewhere — the tool can only judge what is entered. References are matched with case, spaces and punctuation removed, so “BL-778” and “bl 778” are one document.</p>
+  </section>
+
+  <!-- ───────── add / edit a sale ───────── -->
+  <section class="card panel" id="panel-sale" hidden>
+    <h2 id="sale-form-title">New export sale</h2>
+    <p class="hint">Save as documents arrive: a blank field is shown as missing, a wrongly typed one is refused. Amounts take a full stop for decimals; a comma only as a thousands separator (10,000.00).</p>
+    <form id="sale-form" novalidate>
+      <input type="hidden" id="s-id">
+      <fieldset>
+        <legend>Sales invoice</legend>
+        <div class="row3">
+          <div class="field"><label for="s-inv-no">Invoice number</label><input type="text" id="s-inv-no" placeholder="as printed"></div>
+          <div class="field"><label for="s-inv-date">Invoice date</label><input type="date" id="s-inv-date"></div>
+          <div class="field"><label for="s-inv-title">Document is titled</label>
+            <select id="s-inv-title"><option value="invoice">Invoice / Sales Invoice</option><option value="official-receipt">Official Receipt</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="s-buyer">Foreign buyer</label><input type="text" id="s-buyer"></div>
+          <div class="field"><label for="s-country">Country of destination</label><input type="text" id="s-country"></div>
+        </div>
+        <div class="row4">
+          <div class="field"><label for="s-cur">Currency <span class="hint">e.g. USD</span></label><input type="text" id="s-cur" maxlength="3" autocapitalize="characters"></div>
+          <div class="field"><label for="s-fc">Amount in that currency</label><input type="text" id="s-fc" inputmode="decimal" placeholder="0.00"></div>
+          <div class="field"><label for="s-rate">Rate <span class="hint">PHP per unit</span></label><input type="text" id="s-rate" inputmode="decimal" placeholder="0.0000"></div>
+          <div class="field"><label for="s-php">Amount in PHP <span class="hint">as booked; blank = from rate</span></label><input type="text" id="s-php" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Export declaration (Bureau of Customs)</legend>
+        <div class="row3">
+          <div class="field"><label for="s-ed-no">Declaration number</label><input type="text" id="s-ed-no"></div>
+          <div class="field"><label for="s-ed-date">Date</label><input type="date" id="s-ed-date"></div>
+          <div class="field"><label for="s-ed-cur">Currency</label><input type="text" id="s-ed-cur" maxlength="3" autocapitalize="characters"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="s-ed-val">Value declared <span class="hint">whole declaration</span></label><input type="text" id="s-ed-val" inputmode="decimal" placeholder="0.00"></div>
+          <div class="field"><label for="s-ed-exp">Explained difference <span class="hint">e.g. freight on CIF</span></label><input type="text" id="s-ed-exp" inputmode="decimal" placeholder="0.00"></div>
+          <div class="field"><label for="s-ed-why">Reason for the difference</label><input type="text" id="s-ed-why"></div>
+        </div>
+        <p class="hint">If one declaration covers several invoices, enter the same declaration number and its whole value on each: the tool compares it with all those invoices together.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Bill of lading or air waybill</legend>
+        <div class="row3">
+          <div class="field"><label for="s-tr-kind">Document</label>
+            <select id="s-tr-kind"><option value="bl">Bill of lading</option><option value="awb">Air waybill</option></select></div>
+          <div class="field"><label for="s-tr-no">Number</label><input type="text" id="s-tr-no"></div>
+          <div class="field"><label for="s-tr-date">Shipped on board / flight date</label><input type="date" id="s-tr-date"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Inward remittance of the proceeds</legend>
+        <p class="hint">One line per bank credit. If one credit pays several invoices, enter it on each with the same reference and the part that pays that invoice; the tool checks the parts do not exceed the credit. Leave “PHP credited” blank if the proceeds stayed in a foreign-currency account.</p>
+        <div id="remit-lines"></div>
+        <div class="btnrow tight"><button type="button" class="btn ghost" id="remit-add">Add a remittance line</button></div>
+      </fieldset>
+      <div class="field"><label for="s-notes">Notes</label><input type="text" id="s-notes" placeholder="where the paper copies are kept"></div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary">Save sale</button>
+        <button type="button" class="btn ghost" id="sale-new">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── purchases ───────── -->
+  <section class="card panel" id="panel-purchases" hidden>
+    <h2>Purchases carrying input VAT</h2>
+    <p class="hint">Each purchase invoice, with the sales it serves. Input VAT that cannot be traced to one kind of sale is “common” and is split by sales volume. All amounts in PHP.</p>
+    <form id="purchase-form" novalidate>
+      <input type="hidden" id="p-id">
+      <div class="row3">
+        <div class="field"><label for="p-sup">Supplier</label><input type="text" id="p-sup"></div>
+        <div class="field"><label for="p-tin">Supplier TIN</label><input type="text" id="p-tin"></div>
+        <div class="field"><label for="p-inv">Supplier's invoice number</label><input type="text" id="p-inv"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-date">Invoice date</label><input type="date" id="p-date"></div>
+        <div class="field"><label for="p-net">Net amount, PHP</label><input type="text" id="p-net" inputmode="decimal" placeholder="0.00"></div>
+        <div class="field"><label for="p-vat">Input VAT, PHP</label><input type="text" id="p-vat" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <div class="field"><label for="p-attr">This purchase serves</label>
+        <select id="p-attr"><option value="">— choose —</option></select></div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary">Save purchase</button>
+        <button type="button" class="btn ghost" id="purchase-new">Clear the form</button>
+      </div>
+    </form>
+    <h3 class="sub">Purchases in the selected quarter</h3>
+    <div id="purchase-list"></div>
+    <p class="empty" id="purchase-empty" hidden>No purchase is dated in this quarter.</p>
+  </section>
+
+  <!-- ───────── quarter & claim ───────── -->
+  <section class="card panel" id="panel-claim" hidden>
+    <h2>Figures for the quarter, and the claim</h2>
+    <form id="quarter-form" novalidate>
+      <p class="hint">From the quarterly VAT return for this quarter. Type 0 where there was none: a blank is not taken as zero.</p>
+      <div class="row3">
+        <div class="field"><label for="q-taxable">12% sales, PHP</label><input type="text" id="q-taxable" inputmode="decimal"></div>
+        <div class="field"><label for="q-exempt">VAT-exempt sales, PHP</label><input type="text" id="q-exempt" inputmode="decimal"></div>
+        <div class="field"><label for="q-output">Output VAT, PHP</label><input type="text" id="q-output" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="q-emb">DTI Export Marketing Bureau certification reference <span class="hint">periods from 1 April 2025</span></label><input type="text" id="q-emb"></div>
+      <div class="btnrow"><button type="submit" class="btn primary">Save quarter figures</button></div>
+    </form>
+    <div id="claim-out"></div>
+  </section>
+
+  <!-- ───────── packet ───────── -->
+  <section class="card panel" id="panel-packet" hidden>
+    <div class="btnrow noprint">
+      <button type="button" class="btn primary" id="print">Print the packet</button>
+      <a class="btn ghost" id="csv-sales" href="#">Schedule 1 as CSV</a>
+      <a class="btn ghost" id="csv-purchases" href="#">Schedule 2 as CSV</a>
+    </div>
+    <div id="packet-out"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>The rules this tool uses</h2>
+    <p class="hint">Every figure the computation depends on, with where it came from. The packet is stamped DRAFT until you confirm each one against the current rule. Changing a figure withdraws its confirmation.</p>
+    <div id="param-list"></div>
+
+    <h3 class="sub">The claimant</h3>
+    <form id="claimant-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="c-name">Registered name</label><input type="text" id="c-name"></div>
+        <div class="field"><label for="c-tin">TIN</label><input type="text" id="c-tin"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-rdo">RDO</label><input type="text" id="c-rdo"></div>
+        <div class="field"><label for="c-size">Taxpayer size (RA 11976)</label><select id="c-size"></select></div>
+      </div>
+      <div class="field"><label for="c-addr">Registered address</label><input type="text" id="c-addr"></div>
+      <div class="btnrow"><button type="submit" class="btn primary">Save claimant</button></div>
+    </form>
+
+    <h3 class="sub">Your data</h3>
+    <p class="hint">Everything is in one file on this machine, readable only by your user account: <span id="data-file-full" class="mono"></span>. Back it up by copying it. Nothing is sent anywhere; there is no sync between devices.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <strong>Open MSME</strong>. A working aid, not tax advice: it does not file anything and does not make a claim succeed.</span>
+    <span>MIT licence</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
